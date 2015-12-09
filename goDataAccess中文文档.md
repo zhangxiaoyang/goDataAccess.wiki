@@ -11,14 +11,16 @@ goDataAccess
 架构
 ---
 goDataAccess主要由三部分组成，spider、agent、da。
-![goDataAccess架构](godataaccess-da.png)
+
+![da架构](https://github.com/zhangxiaoyang/goDataAccess/raw/master/godataaccess-da.png)
 
 spider的主要功能是抓取，这里实现了一种类似Scrapy的抓取框架。agent是代理模块，基于goDataAccess/spider开发，通过cli.go完成代理的更新、验证和代理服务（RPC）的启动。da基于goDataAccess/spider和goDataAccess/agent，可以使用提供的API完成特定业务的数据接入工作。
 
 spider
 ---
 spider是一个抓取框架，类似Python下的Scrapy，架构图如下所示。如果你使用过Scrapy，则很容易的使用goDataAccess/spider。
-![spider架构](godataaccess-spider.png)
+
+![spider架构](https://github.com/zhangxiaoyang/goDataAccess/raw/master/godataaccess-spider.png)
 
 <https://github.com/zhangxiaoyang/goDataAccess/tree/master/spider/example>里有示例，可以帮助你快速的编写一个爬虫，下面的代码片段均来自于此。
 
