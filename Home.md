@@ -65,27 +65,51 @@ engine.NewQuickEngine("crawl_baidubaike_with_quickengine.json").Start()
 ```
 {
     "task_name": "crawl_baidubaike_with_quickengine",
-    "base_url": "http://baike.baidu.com",
     "start_urls": [
         "http://baike.baidu.com/view/3179.htm",
         "http://baike.baidu.com/subview/2632/19244814.htm"
     ],
-    "item_rule": {
-        "scope_rule": "(?s)<dt class=\"basicInfo-item name\">.*?</dd>",
-        "kv_rule": {
-            "key": "(?s)name\">(.*?)</dt>",
-            "value": "(?s)value\">(.*?)</dd>"
+    "rules": [
+        {
+            "url_match": "http://baike.baidu.com/view",
+            "base_url": "http://baike.baidu.com",
+            "item_rule": {
+                "scope_rule": "(?s)<dt class=\"basicInfo-item name\">.*?</dd>",
+                "kv_rule": {
+                    "key": "(?s)name\">(.*?)</dt>",
+                    "value": "(?s)value\">(.*?)</dd>"
+                },
+                "trim_func": "trim_html_tags"
+            },
+            "request_rule": {
+                "scope_rule": "(?s)<ul class=\"slider maqueeCanvas\">.*?</ul>",
+                "kv_rule": {
+                    "url1": "href=\"(.*?)\""
+                },
+                "trim_func": "trim_html_tags"
+            },
+            "merge": true
         },
-        "trim_func": "trim_html_tags"
-    },
-    "request_rule": {
-        "scope_rule": "(?s)<ul class=\"slider maqueeCanvas\">.*?</ul>",
-        "kv_rule": {
-            "url1": "href=\"(.*?)\""
-        },
-        "trim_func": "trim_html_tags"
-    },
-    "merge": true,
+        {
+            "url_match": "http://baike.baidu.com/subview",
+            "base_url": "http://baike.baidu.com",
+            "item_rule": {
+                "scope_rule": "(?s).*",
+                "kv_rule": {
+                    "name": "(?s)<dd class=\"lemmaWgt-lemmaTitle-title\">.*?<h1>(.*?)</h1>.*?</dd>"
+                },
+                "trim_func": "trim_html_tags"
+            },
+            "request_rule": {
+                "scope_rule": "(?s)<ul class=\"slider maqueeCanvas\">.*?</ul>",
+                "kv_rule": {
+                    "url1": "href=\"(.*?)\""
+                },
+                "trim_func": "trim_html_tags"
+            },
+            "merge": true
+        }
+    ],
     "output_file": "crawl_baidubaike_with_quickengine_output.txt",
     "config": {
         "concurrency": 20,
@@ -105,10 +129,10 @@ go run cli.go serve # RPC service at 127.0.0.1:1234
 ```
 update、validate命令无需完全执行完，根据需求即可。agent内置了代理抓取规则，默认update命令会读取该规则。可以通过添加规则文件到agent/rule，格式需为update.xxx.json。validate则基于rule/validate.json执行。update和validate命令基于quick_engine编写。
 
-最后通过serve命令启动RPC服务，地址为127.0.0.1:1234。调用接口为AgentServer.GetOneProxy。engine已经内置了AgentDownloader，可以通过其与agent服务连接，参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
+最后通过serve命令启动RPC服务，地址为127.0.0.1:1234。可以使用spider内置的plugin,即proxy_plugin.go，可以通过其与agent服务连接，参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
 
 DA
 ---
 da为数据接入模块，可以使用spider和agent提供的API完成特定业务的数据接入工作。da中会不断加入基于spider和agent编写的数据接入代码，目前有baike.baidu.com和bgp.he.net的示例代码。
 
-抓取bgp.he.net需要模拟浏览器，即包括Cookie和Javascript等认证操作。AgentDownloader已经不能满足需求，所以在bgp.he.net/bin/spider.go中重新编写了Downloader，即HeDownloader。
+抓取bgp.he.net需要模拟浏览器，即包括Cookie和Javascript等认证操作。为此,spider内置了cookie_plugin.go,使用见bgp.he.net/bin/spider.go中。
