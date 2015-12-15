@@ -117,7 +117,7 @@ engine.NewQuickEngine("crawl_baidubaike_with_quickengine.json").Start()
     }
 }
 ```
-需要说明的是，request_rule表示从当前页面抽取url并放入到scheduler中。scope_rule对应于extractor的SetScopeRule，kv_rule对应于SetRules。对于request_rule的kv_rule，规则的key可以随便指定，此处指定的是url1。merge=true表示将得到的多个item一起输出（list形式），merge=false则表示每一个item都单独输出（dict形式）。
+需要说明的是，request_rule表示从当前页面抽取url并放入到scheduler中，当抽取的url为相对路径时，会自动使用base_url为前缀。scope_rule对应于extractor的SetScopeRule，kv_rule对应于SetRules。对于request_rule的kv_rule，规则的key可以随便指定，此处指定的是url1。merge=true表示将得到的多个item一起输出（list形式），merge=false则表示每一个item都单独输出（dict形式）。配置文件中的rules为一个列表，可以指定多个规则，规则是否触发根据url_match来判断，url_match是一个正则表达式。多个规则根据url_match自上而下匹配，匹配成功则不再继续向下匹配。
 
 Agent
 ---
@@ -129,10 +129,10 @@ go run cli.go serve # RPC service at 127.0.0.1:1234
 ```
 update、validate命令无需完全执行完，根据需求即可。agent内置了代理抓取规则，默认update命令会读取该规则。可以通过添加规则文件到agent/rule，格式需为update.xxx.json。validate则基于rule/validate.json执行。update和validate命令基于quick_engine编写。
 
-最后通过serve命令启动RPC服务，地址为127.0.0.1:1234。可以使用spider内置的plugin,即proxy_plugin.go，可以通过其与agent服务连接，参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
+最后通过serve命令启动RPC服务，地址为127.0.0.1:1234。可以使用spider内置的plugin，即proxy_plugin.go，可以通过其与agent服务连接，参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
 
 DA
 ---
 da为数据接入模块，可以使用spider和agent提供的API完成特定业务的数据接入工作。da中会不断加入基于spider和agent编写的数据接入代码，目前有baike.baidu.com和bgp.he.net的示例代码。
 
-抓取bgp.he.net需要模拟浏览器，即包括Cookie和Javascript等认证操作。为此,spider内置了cookie_plugin.go,使用见bgp.he.net/bin/spider.go中。
+抓取bgp.he.net需要模拟浏览器，即包括Cookie和Javascript等认证操作。为此，spider内置了cookie_plugin.go，使用见<https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/bgp.he.net/bin/spider.go>中。
