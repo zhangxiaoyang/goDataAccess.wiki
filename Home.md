@@ -124,7 +124,7 @@ Agent
 agent主要为spider提供代理服务（也可以提供给其他的程序，协议为http），架构如下。
 ![agent架构](https://github.com/zhangxiaoyang/goDataAccess/raw/master/godataaccess-agent.png)
 
-可以通过agent/run_agent.go启动代理更新和验证，通过agent/run_server.go启动代理服务（需要配合spider的proxy_plugin.go使用，可以访问http://127.0.0.1:1234查看可用代理）。
+可以通过agent/run_agent.go启动代理更新和验证，通过agent/run_server.go启动代理服务（需要配合spider的proxy_plugin.go使用，可以访问<http://127.0.0.1:1234>查看可用代理）。
 
 agent内置了代理抓取规则，代理更新基于rule/update.json，代理验证基于rule/validate.json。通过查看rule下的文件，可以发现，代理的更新和验证基于quick_engine编写。
 
