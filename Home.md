@@ -121,15 +121,14 @@ engine.NewQuickEngine("crawl_baidubaike_with_quickengine.json").Start()
 
 Agent
 ---
-可以通过agent/cli.go使用agent。
-```
-go run cli.go update # fetching free proxies
-go run cli.go validate 'http://m.baidu.com' 'baidu' # picking available proxies which can be used to visit 'http://m.baidu.com'. If response bodies from proxies do not contain 'baidu', proxies will not be picked.
-go run cli.go serve # RPC service at 127.0.0.1:1234
-```
-update、validate命令无需完全执行完，根据需求即可。agent内置了代理抓取规则，默认update命令会读取该规则。可以通过添加规则文件到agent/rule，格式需为update.xxx.json。validate则基于rule/validate.json执行。update和validate命令基于quick_engine编写。
+agent主要为spider提供代理服务（也可以提供给其他的程序，协议为http），架构如下。
+![agent架构](https://github.com/zhangxiaoyang/goDataAccess/raw/master/godataaccess-agent.png)
 
-最后通过serve命令启动RPC服务，地址为127.0.0.1:1234。可以使用spider内置的plugin，即proxy_plugin.go，可以通过其与agent服务连接，参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
+可以通过agent/run_agent.go启动代理更新和验证，通过agent/run_server.go启动代理服务（需要配合spider的proxy_plugin.go使用，可以访问http://127.0.0.1:1234查看可用代理）。
+
+agent内置了代理抓取规则，代理更新基于rule/update.json，代理验证基于rule/validate.json。通过查看rule下的文件，可以发现，代理的更新和验证基于quick_engine编写。
+
+proxy_plugin.go的使用，可以参考[百度百科的抓取](https://github.com/zhangxiaoyang/goDataAccess/tree/master/da/baike.baidu.com)。
 
 DA
 ---
